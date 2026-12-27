@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Stratafold</title>
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="icon" href="data:," />
+    <script type="module" src="./app.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap row">
+        <div class="row brand">
+          <svg aria-hidden="true" width="40" height="40" viewBox="0 0 40 40">
+            <rect width="40" height="40" rx="10" fill="#152f38" />
+            <path d="M8 10H17L24 20H32M8 30H17L24 20" fill="none" stroke="#7cdfc7" stroke-width="3" />
+            <circle cx="31" cy="20" r="3" fill="#ffc19a" /></svg
+          >Stratafold
+        </div>
+        <div class="row">
+          <a href="#edit" data-zh="编辑数据">Edit data</a><button id="lang">简体中文</button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="row intro">
+        <div>
+          <span class="tag" data-zh="标准化比率差">Standardized rate difference</span>
+          <h1 data-zh="合并类别会改变差距的方向吗？">Can a merge reverse the gap?</h1>
+          <p id="desc"></p>
+        </div>
+        <div>
+          <label for="example" data-zh="数据集">Dataset</label
+          ><select id="example">
+            <option value="berkeley">Berkeley</option>
+            <option value="workshop">Workshop</option>
+            <option value="sparse">Sparse</option>
+            <option disabled value="custom">Custom</option>
+          </select>
+        </div>
+      </section>
+      <div class="row actions">
+        <span id="status" role="status"></span
+        ><button id="json" disabled data-zh="下载报告 ↓">Report JSON ↓</button>
+      </div>
+      <div id="results" hidden>
+        <div class="band">
+          <div><small data-zh="直接汇总">Crude gap</small><strong id="crude"></strong></div>
+          <div>
+            <small data-zh="保留原类别并标准化">Separate, standardized</small
+            ><strong id="separate"></strong>
+          </div>
+          <div>
+            <small data-zh="可行分组方案数">Admissible partitions</small><strong id="ways"></strong>
+          </div>
+        </div>
+        <p
+          class="note"
+          data-zh="前两项仅作无约束参照。差值单位为百分点。所有计算使用两组总人数合并后的类别权重。"
+        >
+          The first two figures are unconstrained references. Gaps are in percentage points (pp).
+          Standardization uses the pooled population weights.
+        </p>
+        <div id="empty" hidden data-zh="无可行分组。请核对每组最小人数和禁止合并的类别。">
+          No admissible partition. Check the minimum counts and excluded pairs.
+        </div>
+        <div id="analysis">
+          <div class="columns">
+            <section class="card">
+              <h2 data-zh="各组数下的差值边界">How far can the gap move?</h2>
+              <p class="muted" data-zh="每行代表最终保留的组数。选择一行查看达到边界的分组。">
+                Select the number of groups left after merging to inspect both extremes.
+              </p>
+              <div class="axis">
+                <span data-zh="组数">Groups</span><span data-zh="最低">Low</span><span>0</span
+                ><span data-zh="最高">High</span>
+              </div>
+              <div id="ranges"></div>
+              <p id="insight"></p>
+            </section>
+            <section class="card">
+              <div class="row">
+                <h2 data-zh="还原差值">Rebuild the gap</h2>
+                <label
+                  ><span data-zh="组数">Groups</span>
+                  <select id="level"></select
+                ></label>
+              </div>
+              <div class="switch"><button id="low"></button><button id="high"></button></div>
+              <div id="picked"></div>
+              <div id="witness" aria-live="polite"></div>
+            </section>
+          </div>
+          <section id="paircard" class="card">
+            <h2 data-zh="逐对检查单次合并">Try one merge</h2>
+            <p class="muted" id="pairtext"></p>
+            <div id="pairs"></div>
+          </section>
+        </div>
+        <p
+          class="warn"
+          data-zh="这些是离散方案的极值，并非置信区间。中间值未必可达。实际合并须有独立依据，不能据此判断原因或歧视。"
+        >
+          These endpoints come from discrete choices. Values between them may be unattainable. This is a
+          sensitivity check, not a confidence interval or a finding of causation or bias. Justify
+          groupings independently.
+        </p>
+      </div>
+      <section id="edit" class="card columns">
+        <div>
+          <h2 data-zh="编辑汇总表">Edit the counts</h2>
+          <p
+            data-zh="每行依次填写类别名、左侧成功数、左侧总数、右侧成功数、右侧总数。每侧总数为 1 至 100 万。仅接受整数字面量。"
+          >
+            Each row holds a label, left successes, left total, right successes and right total. Use
+            integer counts and totals from 1 to 1,000,000.
+          </p>
+          <p
+            data-zh="apart 中用从 0 开始的行号指定禁止同组的类别对。自由组合支持 2 至 13 行，连续组合最多 48 行。"
+          >
+            Use zero-based row pairs in apart to prevent particular merges. Use 2–13 rows for free
+            grouping or up to 48 in ordered mode.
+          </p>
+          <label for="min" data-zh="每个合并组每侧最小总数">Minimum total per side in each group</label
+          ><input type="number" min="1" max="100000000" id="min" />
+          <label class="check"
+            ><input type="checkbox" id="ordered" /><span data-zh="仅合并相邻行"
+              >Only merge adjacent rows</span
+            ></label
+          >
+        </div>
+        <div>
+          <label for="input" data-zh="输入 JSON">Input JSON</label
+          ><textarea
+            rows="10"
+            id="input"
+            spellcheck="false"
+            autocomplete="off"
+            autocapitalize="off"
+          ></textarea>
+          <div class="row">
+            <button id="reset" data-zh="重置">Reset</button
+            ><button class="primary" id="solve" data-zh="重新计算 ↑">Calculate ↑</button>
+          </div>
+          <div id="error" role="alert" hidden></div>
+        </div>
+      </section>
+      <footer class="row">
+        <span data-zh="在浏览器内计算。报告包含输入数据，分享前请检查。"
+          >Runs in your browser. Reports include input data. Check before sharing.</span
+        ><span
+          ><a href="./NOTICE.md" data-zh="资料与方法">Data notes</a> · <a href="./LICENSE">MIT</a></span
+        >
+      </footer>
+    </main>
+  </body>
+</html>
