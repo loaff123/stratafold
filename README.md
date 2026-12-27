@@ -1,5 +1,7 @@
 # Stratafold
 
+[Try Stratafold · 在线体验](https://loaff123.github.io/stratafold/)
+
 Merge departments A and F in the 1973 Berkeley admissions table and the standardized female minus male admission gap falls to **−7.17 percentage points**. Merge C and F instead and it reaches **+6.05**. The underlying counts stay fixed.
 
 Stratafold lets data editors and statistics students check how a choice of categories affects a rate comparison. For every feasible number of groups, it counts the partitions, finds both extreme differences and shows the group totals behind them. Set a minimum sample size per side, keep selected categories apart, or require adjacent groups for ordered data.
