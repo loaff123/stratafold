@@ -1,0 +1,21 @@
+{
+  "node": "v24.22.3",
+  "platform": "linux",
+  "malformed": 26,
+  "altered": 9,
+  "stress": [
+    {
+      "n": 13,
+      "partitions": "27644437",
+      "elapsedMs": 627.167493,
+      "bytes": 273590
+    },
+    {
+      "n": 48,
+      "partitions": "140737488355328",
+      "elapsedMs": 46.216658999999936,
+      "bytes": 1140473
+    }
+  ],
+  "peakRSSMiB": 137.0390625
+}
